@@ -7,7 +7,12 @@ A live, animated pane beside the chat that shows your agent workflow while it ru
 - **Faces:** each dev-team agent has its own character; any other agent is a robot. A working face bobs, blinks and talks, and stays still when the system's Reduce Motion setting is on. A finished face shows a ✓, ✗ or ■ badge. The terminal shows the same pane as text, without faces.
 - **Finished list and totals:** each finished run with tokens, tools and time; total runs and tokens; loops (agents that ran more than once).
 
-Open it with `/agent-board`. It also opens by itself when the first agent starts. "Clear finished" empties the history.
+Open it any of these ways:
+- **Button above the prompt:** click **Agent workflow**. The button shows only while the pane is closed.
+- **Right-click menu (desktop app):** right-click in the chat and choose **Show agent workflow**.
+- **Command:** type `/agent-board`.
+
+It also opens by itself when the first agent starts. "Clear finished" empties the history.
 
 ## Install
 
