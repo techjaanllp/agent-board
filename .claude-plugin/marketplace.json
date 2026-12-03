@@ -1,0 +1,18 @@
+{
+  "name": "techjaan-plugins",
+  "owner": {
+    "name": "TECHJAAN"
+  },
+  "metadata": {
+    "description": "Private Claude Code plugins for TECHJAAN projects.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "dev-team",
+      "source": "./plugins/dev-team",
+      "description": "Agent dev team (planner, architect, developer, tester, reviewer, security, docs-writer, release-engineer), stack and security skills, and /build-app, /update-app, setup-git-repo workflows.",
+      "version": "1.0.0"
+    }
+  ]
+}

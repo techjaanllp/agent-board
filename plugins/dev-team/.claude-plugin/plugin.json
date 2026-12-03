@@ -1,0 +1,9 @@
+{
+  "name": "dev-team",
+  "version": "1.0.0",
+  "description": "Agent dev team for multi-platform apps: 8 role agents, stack skills (Flutter, React Native, Electron, Django, Flask/FastAPI, web), security testing skills, SEO, and the build-app, update-app and setup-git-repo workflows.",
+  "author": {
+    "name": "TECHJAAN"
+  },
+  "keywords": ["agents", "workflow", "flutter", "react-native", "electron", "django", "flask", "security", "seo"]
+}

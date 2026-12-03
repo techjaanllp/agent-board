@@ -1,0 +1,17 @@
+﻿# Secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+*.jks
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Security test evidence (may contain tokens)
+security/evidence/
