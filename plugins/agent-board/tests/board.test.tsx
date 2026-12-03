@@ -121,3 +121,46 @@ test('a second run of the same agent counts as a loop', async ($, on) => {
   expect((await ui.find({ type: 'Text', text: /Loops: tester ×2/ }))?.text).toMatch(/tester ×2/)
   await ui.unmount()
 })
+
+const ABOVE_PROMPT = {
+  plugin: 'agent-board',
+  surface: 'desktop',
+  component: 'AbovePrompt',
+  props: {
+    hasSurvey: false,
+    isCollapsed: false,
+    isWorking: false,
+    maxRows: 10,
+    bodyColumns: 80,
+    scroll: { offset: 0, bodyRows: 10 },
+    view: {},
+  },
+} as const
+
+test('the right-click menu has a row that opens the pane', async ($, on) => {
+  const opened: string[] = []
+  on('ui.open', (_, e) => {
+    opened.push(e.id)
+    return { value: { isPlaced: true } }
+  })
+
+  const ui = await $.ui.mount({ plugin: 'agent-board', surface: 'desktop', component: 'ContextMenu', props: {} })
+  expect((await ui.find({ type: 'Button' }))?.text).toMatch(/Show agent workflow/)
+  await ui.press({ key: 'show-agent-workflow' })
+  expect(opened).toEqual(['agent-board'])
+  await ui.unmount()
+})
+
+test('the button above the prompt shows while the pane is closed, and hides once it opens', async ($, on) => {
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+
+  let ui = await $.ui.mount(ABOVE_PROMPT)
+  expect((await ui.find({ type: 'Button' }))?.props.label).toBe('Agent workflow')
+  await ui.press({ key: 'open-agent-workflow' })
+  await ui.unmount()
+
+  // Pane open: no button.
+  ui = await $.ui.mount(ABOVE_PROMPT)
+  expect(await ui.find({ type: 'Button' })).toBeUndefined()
+  await ui.unmount()
+})

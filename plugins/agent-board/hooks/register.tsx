@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { Register } from 'claude-code'
+import type { EngineInterface, Register } from 'claude-code'
 
 import type { AgentRun, RunStatus } from '../types'
 import { avatarSvg, displayName } from './avatars'
@@ -14,6 +14,8 @@ const TITLE = 'Agent workflow'
 // version stored, which outlives a reload.
 const runs = atom({ plugin: 'agent-board', key: 'runs' } as const, [], { shape: 'runs-2' })
 const frame = atom({ plugin: 'agent-board', key: 'frame' } as const, 0)
+// Whether the pane is on screen: the button above the prompt shows only while it is not.
+const paneOpen = atom({ plugin: 'agent-board', key: 'paneOpen' } as const, false)
 
 const STAGES = ['Plan', 'Design', 'Build', 'Test', 'Review', 'Security', 'Docs', 'Release']
 const STAGE_OF: Record<string, string> = {
@@ -85,6 +87,12 @@ function describe(e: { tool: string } & Record<string, unknown>): string {
   }
 }
 
+/** Open (or bring forward) the pane and remember whether a surface drew it. */
+async function openPane($: EngineInterface): Promise<void> {
+  const res = await $.ui.open({ id: PANE, title: TITLE })
+  await update($, paneOpen, () => res.isPlaced)
+}
+
 function endStatus(s: string): RunStatus | null {
   if (s === 'completed' || s === 'idle') return 'done'
   if (s === 'failed') return 'failed'
@@ -138,8 +146,36 @@ export const register: Register = on => {
   })
 
   on('command.run', { command: 'agent-board' }, async $ => {
-    await $.ui.open({ id: PANE, title: TITLE })
+    await openPane($)
     return { text: 'Agent workflow pane opened.' }
+  })
+
+  // Closing the pane (by the person or the engine) brings the button back.
+  on('ui.close', { id: PANE }, async ($, e, next) => {
+    const res = await next(e)
+    await quietly(() => update($, paneOpen, () => false))
+    return res
+  })
+
+  // A row in the desktop app's right-click menu.
+  on('ui.render', { component: 'ContextMenu' }, ($, e) => {
+    const { Button, Text } = $.ui.resolve(e)
+    return (
+      <Button key="show-agent-workflow" onPress={() => openPane($)}>
+        Show agent workflow <Text dimColor>Agents, stages, tokens and loops</Text>
+      </Button>
+    )
+  })
+
+  // A small button above the prompt while the pane is closed.
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    if (e.props.hasSurvey || (await read($, paneOpen))) return next(e)
+    const { Box, Button } = $.ui.resolve(e)
+    return (
+      <Box>
+        <Button key="open-agent-workflow" label="Agent workflow" onPress={() => openPane($)} />
+      </Box>
+    )
   })
 
   // A new agent run starts.
@@ -168,7 +204,7 @@ export const register: Register = on => {
       }),
     )
     anyRunning = true
-    void $.ui.open({ id: PANE, title: TITLE })
+    void quietly(() => openPane($))
     return res
   })
 

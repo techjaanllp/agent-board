@@ -30,6 +30,8 @@ declare module 'claude-code' {
     'agent-board': {
       runs: Shaped<AgentRun[]>
       frame: number
+      /** True while the pane is on screen; the button above the prompt hides then. */
+      paneOpen: boolean
     }
   }
 }
