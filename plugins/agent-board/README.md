@@ -12,11 +12,11 @@ Open it with `/agent-board`. It also opens by itself when the first agent starts
 ## Install
 
 ```
-/plugin marketplace add <owner>/<repo>
+/plugin marketplace add techjaanllp/agent-board
 /plugin install agent-board@techjaan-plugins
 ```
 
-In the Claude desktop app: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with `<owner>/<repo>`, then add **agent-board**.
+In the Claude desktop app: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with `techjaanllp/agent-board`, then add **agent-board**.
 
 ## Notes
 

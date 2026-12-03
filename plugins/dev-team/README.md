@@ -22,11 +22,11 @@ An agent development team for Claude Code: role agents, stack and security skill
 ## Install
 
 ```
-/plugin marketplace add <owner>/<repo>
+/plugin marketplace add techjaanllp/agent-board
 /plugin install dev-team@techjaan-plugins
 ```
 
-In the Claude desktop app: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with `<owner>/<repo>`, then add **dev-team**.
+In the Claude desktop app: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with `techjaanllp/agent-board`, then add **dev-team**.
 
 Start a new session afterwards. Skills and agents are namespaced: `/dev-team:build-app`, `/dev-team:update-app`, agent `dev-team:developer`.
 

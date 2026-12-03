@@ -10,12 +10,12 @@ Claude Code plugins for app developers.
 ## Install
 
 ```
-/plugin marketplace add <owner>/<repo>
+/plugin marketplace add techjaanllp/agent-board
 /plugin install dev-team@techjaan-plugins
 /plugin install agent-board@techjaan-plugins
 ```
 
-In the Claude desktop app: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with `<owner>/<repo>`, then add each plugin.
+In the Claude desktop app: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with `techjaanllp/agent-board`, then add each plugin.
 
 ## License
 
