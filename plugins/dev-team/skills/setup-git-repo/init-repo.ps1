@@ -53,7 +53,7 @@ $bareUrl = $bare -replace '\\', '/'
 
 # ---------- 2. Bare repo on the SSD ----------
 if (Test-Path $bare) {
-    $isBare = GitRun "--git-dir=$bare" rev-parse --is-bare-repository
+    $isBare = GitRun -C $bare rev-parse --is-bare-repository
     if ($isBare -match 'dubious ownership') {
         Say "STATUS: BLOCKED_SAFE_DIRECTORY"
         Say "Git refuses the repo on the SSD because of file ownership (common on exFAT drives)."
@@ -114,7 +114,8 @@ if ($script:gitExit -eq 0) {
 }
 
 # ---------- 6. Verify the SSD repo is usable from the project ----------
-$o = GitRun ls-remote origin
+# -C makes Git apply its ownership check (exFAT drives); --git-dir and ls-remote skip it
+$o = GitRun -C $bare rev-parse --is-bare-repository
 if ($o -match 'dubious ownership') {
     Say "STATUS: BLOCKED_SAFE_DIRECTORY"
     Say "Git refuses the SSD repo because of file ownership (common on exFAT drives). Run this once, then run again:"
