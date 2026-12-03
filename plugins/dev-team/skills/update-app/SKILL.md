@@ -21,8 +21,8 @@ If the request above is empty, ask what to fix or change and stop.
 - Cap fix loops at 3 cycles, then ask the user.
 - Keep an agent ledger in `AGENT_LOG.md` (append one row per agent run): agent, task done, result (done / failed / blocked / skipped), tokens, tool calls, duration. Add the row right after each agent finishes, using the usage figures the system reports with that agent's result (`subagent_tokens`, `tool_uses`, `duration_ms`). If a figure is not reported, write "not reported". Never estimate or invent numbers. Each cycle of a loop is its own row. Your own (lead) usage is not reported per task, so say it is not included.
 
-## Step 0: Git (SSD remote)
-- If the project folder is not a Git repo, or has no `origin`, run the `setup-git-repo` skill first (bare repo in `D:\GitRepos`). Follow its rules and the BLOCKED rule above (SSD not connected, safe.directory, identity). It does not commit.
+## Step 0: Git remote
+- If the project folder is not a Git repo, or has no `origin`, run the `setup-git-repo` skill first (the user's own local folder or remote host). Follow its rules and the BLOCKED rule above (drive not connected, safe.directory, host sign-in, identity). It does not commit.
 - If the folder is already a repo with an `origin`, do nothing here. If the repo has no commits yet, tell the user the baseline is not saved and offer a first commit before you change anything, so the fix can be reviewed with `git diff` and undone.
 - Never commit or push without the user's yes.
 
@@ -65,4 +65,4 @@ Also decide the checks needed:
   |---|---|---|---|---|---|---|
 
   One line per agent used (tester, developer, reviewer, and security/docs-writer if run), summing its runs, with the task in a few words. Add a totals row (sum only reported figures; if any are "not reported", say the total is partial). Skipped agents are listed as "not run" with the reason (for example "security: not needed, no auth or input changes"). State loops used (for example "fix loop: 1 of 3") and that the lead session's own usage is not included.
-- Short summary: cause (for a bug), what changed (files), tests (regression test added, suite results), review verdict, security result or "not needed because ...", anything NOT TESTED, and how to verify manually. Ask whether to commit and push to the SSD repo (`origin`); do not commit or push unasked. If they say yes, use a short message describing the fix and commit only the files you changed.
+- Short summary: cause (for a bug), what changed (files), tests (regression test added, suite results), review verdict, security result or "not needed because ...", anything NOT TESTED, and how to verify manually. Ask whether to commit and push to `origin`; do not commit or push unasked. If they say yes, use a short message describing the fix and commit only the files you changed.

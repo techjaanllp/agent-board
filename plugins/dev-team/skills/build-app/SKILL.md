@@ -28,7 +28,7 @@ If the request above is empty, ask the user what to build (goal, platforms, must
 
 ### 0. Project setup
 - If `CLAUDE.md` is missing, create it from the project template (the file `PROJECT_CLAUDE_TEMPLATE.md` in this skill's base directory, shown when the skill loads; if it cannot be read, write the sections: stack, skills, commands, directory ownership, workflow, human gates, security testing scope). Ask the user only for what you cannot infer: platforms, stack preferences, how to run/test.
-- Git: if the project folder is not already a Git repo with an `origin`, run the `setup-git-repo` skill (SSD repo in `D:\GitRepos`). It handles its own manual-action blocks (SSD not connected, safe.directory, identity): follow its rules and the BLOCKED rule above. It does not commit; ask the user before the first commit and push (offer it at the end of stage 1 or after stage 3, whichever the user prefers).
+- Git: if the project folder is not already a Git repo with an `origin`, run the `setup-git-repo` skill (it uses the user's saved choice of a local repositories folder or a remote host, and asks if none is saved). It handles its own manual-action blocks (drive not connected, safe.directory, host sign-in, identity): follow its rules and the BLOCKED rule above. It does not commit; ask the user before the first commit and push (offer it at the end of stage 1 or after stage 3, whichever the user prefers).
 
 ### 1. Plan  (agent: planner)
 - Give it the request and CLAUDE.md. Save its output as `SPEC.md` and `TASKS.md`.

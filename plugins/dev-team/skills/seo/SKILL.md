@@ -61,7 +61,7 @@ Targets (75th percentile): LCP <= 2.5 s, INP <= 200 ms, CLS <= 0.1.
 ## 9. Verify before reporting (use what is installed; local URLs only)
 - Serve the site locally and check: `curl -sI http://127.0.0.1:<port>/` (status, cache, compression, canonical redirects), `curl -s http://127.0.0.1:<port>/robots.txt`, `.../sitemap.xml`.
 - Lighthouse (SEO, Performance, Accessibility, Best Practices): `npx lighthouse http://127.0.0.1:<port>/ --only-categories=seo,performance,accessibility,best-practices --chrome-flags="--headless" --output=json --output-path=seo-report.json`. Aim for SEO 95+ and fix anything flagged. If it cannot run (Chrome/Node missing), say so and rely on the manual checklist.
-- Playwright (installed under `%USERPROFILE%\security-tools\playwright`) can check rendered `title`, `h1` count, canonical, meta tags, broken links, and image `alt` across pages.
+- Playwright (if installed; the user's `CLAUDE.md` may note where) can check rendered `title`, `h1` count, canonical, meta tags, broken links, and image `alt` across pages.
 - Check every page against the checklist: unique title and description, one h1, canonical, lang, alt text, valid JSON-LD, OG tags, no broken links, 404 returns 404.
 - Note what could not be tested: real-world ranking and Core Web Vitals field data need the live site and Search Console, which this environment does not have.
 

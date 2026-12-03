@@ -4,14 +4,20 @@
     "name": "TECHJAAN"
   },
   "metadata": {
-    "description": "Private Claude Code plugins for TECHJAAN projects.",
-    "version": "1.0.0"
+    "description": "Claude Code plugins for app developers: an agent dev team with build and update workflows, and a live agent workflow pane.",
+    "version": "1.1.0"
   },
   "plugins": [
     {
       "name": "dev-team",
       "source": "./plugins/dev-team",
-      "description": "Agent dev team (planner, architect, developer, tester, reviewer, security, docs-writer, release-engineer), stack and security skills, and /build-app, /update-app, setup-git-repo workflows.",
+      "description": "Agent dev team (planner, architect, developer, tester, reviewer, security, docs-writer, release-engineer), stack and security skills, and /build-app, /update-app and setup-git-repo workflows.",
+      "version": "1.1.0"
+    },
+    {
+      "name": "agent-board",
+      "source": "./plugins/agent-board",
+      "description": "Live animated pane beside the chat: which agent runs, its stage, what it is doing, tokens, tool calls and loops, with an illustrated face per agent.",
       "version": "1.0.0"
     }
   ]

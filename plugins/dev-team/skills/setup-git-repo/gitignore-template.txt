@@ -1,0 +1,40 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+*.jks
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Security test evidence (may contain tokens)
+security/evidence/
+
+## --- add the sections below that match the project's stack ---
+
+# Node
+node_modules/
+dist/
+build/
+coverage/
+*.log
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.sqlite3
+
+# Flutter / Dart
+.dart_tool/
+build/
+.flutter-plugins*
+*.iml

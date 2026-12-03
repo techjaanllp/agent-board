@@ -1,4 +1,4 @@
----
+﻿---
 name: sast-dependency-scanning
 description: Static analysis, secret scanning and dependency/CVE scanning tools and commands per stack (Python, Node/React Native/Electron, Flutter/Dart, containers). Use when auditing a codebase for known vulnerabilities.
 ---
@@ -22,29 +22,33 @@ Run read-only. Record tool version, command and output summary in the report. If
 | Electron | electronegativity | `npx @doyensec/electronegativity -i .` |
 | Mobile static | MobSF (local) | upload build to a local MobSF instance only |
 
-## Windows note (this machine)
-bandit, pip-audit and semgrep were installed with `pip install --user` and their `.exe` files are NOT on PATH. Call them as modules: `python -m bandit -r app`, `python -m pip_audit -r requirements.txt`, `python -m semgrep scan --config p/python --metrics off .` (prints a harmless deprecation notice), or prepend the user Scripts folder (`%LOCALAPPDATA%\Packages\PythonSoftwareFoundation.Python.3.9_*\LocalCache\local-packages\Python39\Scripts`) to PATH for the command. Always pass `--metrics off` to semgrep.
+## Finding the tools on this machine
+Tools may be installed in different ways on each machine (system packages, `pip --user`, `pipx`, Homebrew, winget, a portable folder). Before scanning:
+1. Check the project's `CLAUDE.md` and the user's `~/.claude/CLAUDE.md` for a "security tools" note with install locations; if one exists, use those paths.
+2. Otherwise look on PATH (`command -v <tool>` in Bash, `Get-Command <tool>` in PowerShell). Python tools installed with `pip --user` often are not on PATH: try `python -m bandit`, `python -m pip_audit`, `python -m semgrep`.
+3. A missing tool is a manual action, not a reason to stop: list every missing tool with its official install command in ONE block at the start, ask the user, and continue with the tools you have. Never install system-wide yourself. Report what was not run.
+4. Suggest the user records the locations in `~/.claude/CLAUDE.md` so later audits find them at once.
 
-## Other installed tools on this machine (Windows)
-- `osv-scanner`, `gitleaks`, `trivy`: installed with winget; on PATH in NEW shells (WinGet Links folder). If a command is not found, use `%LOCALAPPDATA%\Microsoft\WinGet\Links\<tool>.exe`.
-- `nmap` 7.80: `C:\Program Files (x86)\Nmap\nmap.exe` (scan 127.0.0.1 only).
-- `nuclei` v3.11.1: `%USERPROFILE%\security-tools\nuclei\nuclei.exe` (not on PATH). First run downloads templates; use only against local targets and safe tags, e.g. `-tags exposure,misconfig,cve -severity medium,high,critical`.
-- `sqlmap` 1.10.11: `%LOCALAPPDATA%\Packages\PythonSoftwareFoundation.Python.3.9_*\LocalCache\local-packages\Python39\Scripts\sqlmap.exe`. Always pass `--batch` (it prompts otherwise), local URLs only, `--level 2 --risk 1`.
-- OWASP ZAP 2.17.0 (portable, needs Java 17, already present): `%USERPROFILE%\security-tools\zap\ZAP_2.17.0\zap.bat`. Headless scan of a LOCAL target only: `zap.bat -cmd -quickurl http://127.0.0.1:<port> -quickprogress -quickout <abs path>\security\zap-report.html`. Do not use `zap-baseline.py` (Docker-only). Run from the ZAP folder; ZAP writes its data to `%USERPROFILE%\ZAP`.
-- Docker Engine 29.9.3 runs INSIDE WSL (Ubuntu); Docker Desktop is not installed, so there is no Windows `docker` command. Call it as `wsl -d Ubuntu -- docker <args>` (from Bash or PowerShell). Check `wsl -d Ubuntu -- docker info` first, with a timeout: if WSL does not answer within ~60 seconds or the daemon is down, skip container steps and say so in the report; never start, reconfigure or reinstall WSL/Docker yourself. Avoid `{{ }}` format strings through `wsl` (quoting breaks); pipe through `grep` inside `bash -c "..."` instead. Published ports on 127.0.0.1 inside WSL are reachable from Windows at `localhost`. Use containers only for disposable local test targets and `trivy image` scans; bind published ports to 127.0.0.1 (`-p 127.0.0.1:8080:8080`).
+## Tool notes (local targets only)
+- **semgrep**: always pass `--metrics off`.
+- **osv-scanner, gitleaks, trivy**: as in the table above.
+- **nmap**: scan `127.0.0.1` only.
+- **nuclei**: first run downloads templates. Local targets and safe tags only, e.g. `-tags exposure,misconfig,cve -severity medium,high,critical`.
+- **sqlmap**: always `--batch` (it prompts otherwise), local URLs only, `--level 2 --risk 1`.
+- **OWASP ZAP** (needs Java 17+): headless scan of a LOCAL target: `zap.sh` / `zap.bat -cmd -quickurl http://127.0.0.1:<port> -quickprogress -quickout <abs path>/security/zap-report.html`.
+- **ffuf**: low rate, small wordlist you write in `security/` (no big downloads without asking): `ffuf -u http://127.0.0.1:<port>/FUZZ -w <wordlist> -rate 20 -mc 200,204,301,302,401,403`.
+- **hadolint**: `hadolint Dockerfile`.
+- **syft**: SBOM, `syft dir:. -o cyclonedx-json=security/sbom.json`.
+- **checkov**: IaC/Dockerfile/CI config, `checkov -d . --quiet` (or `python -m checkov.main`).
+- **njsscan**: Node/JS static scan, `njsscan .`.
+- **jwt_tool**: JWT tampering against the LOCAL app only, with test tokens you created: `python jwt_tool.py <jwt> -t http://127.0.0.1:<port>/... -M pb`.
+- **mitmproxy**: `mitmdump -p 8081 -w security/evidence/flows.mitm` between a local client and local backend; trust its CA only on a test device or profile.
+- **Playwright**: scripted browser tests (logged-in flows, DOM XSS, CSRF). Write scripts in `security/`; local URLs only.
+- **sslyze / testssl.sh**: TLS checks once the local app serves HTTPS, e.g. `python -m sslyze 127.0.0.1:<tls-port>`.
 
-## Additional tools (installed under `%USERPROFILE%\security-tools`, local targets only)
-Set `T=/c/Users/NOBLE/security-tools` in Bash. Python tools live in isolated folders, so run them with `PYTHONPATH`.
-- **ffuf 2.3.0** (winget, `ffuf` in WinGet Links): path/param discovery, low rate. `ffuf -u http://127.0.0.1:<port>/FUZZ -w <wordlist> -rate 20 -mc 200,204,301,302,401,403`. Wordlist: a small list you write in `security/` (no big downloads without asking).
-- **hadolint 2.15.1** (winget): Dockerfile lint. `hadolint Dockerfile`.
-- **syft 1.55.0** (winget): SBOM. `syft dir:. -o cyclonedx-json=security/sbom.json`.
-- **checkov 3.4.3**: IaC/Dockerfile/CI config scan. `PYTHONPATH=$T/py/checkov python -m checkov.main -d . --quiet`.
-- **njsscan 0.4.3**: Node/JS static security scan. `PYTHONPATH=$T/py/njsscan python -m njsscan .`.
-- **jwt_tool**: JWT tampering tests against the LOCAL app only. `PYTHONPATH=$T/py/jwt_tool python $T/jwt_tool/jwt_tool.py <jwt> -t http://127.0.0.1:<port>/... -M pb` (playbook scan). Use test tokens you created.
-- **mitmproxy 12.3.1** (installed under `C:\Program Files\mitmproxy\bin`): `mitmdump -p 8081 -w security/evidence/flows.mitm` as a proxy between a local client and local backend; client must trust its CA only on a test device/profile.
-- **Playwright 1.65.1 + Chromium 159** (`%USERPROFILE%\security-tools\playwright`, Node): scripted browser tests for logged-in flows, DOM XSS, CSRF. Write scripts in `security/` and run them with `node` from that folder (`require('playwright')` needs `NODE_PATH=$T/playwright/node_modules`). Local URLs only.
-- **sslyze** (replacement for testssl.sh, which needs `hexdump` and does not run in Git Bash): `PYTHONPATH=$T/py/sslyze python -m sslyze 127.0.0.1:<tls-port>`. Only useful once the local app serves HTTPS. testssl.sh clone is at `$T/testssl`; run it via Docker (`drwetter/testssl.sh`) if needed.
-- **MobSF** (Docker image `opensecurity/mobile-security-framework-mobsf:latest`, inside WSL): local-only use: `wsl -d Ubuntu -- docker run -d --name mobsf --rm -p 127.0.0.1:8000:8000 opensecurity/mobile-security-framework-mobsf:latest`, UI/API at `http://127.0.0.1:8000`, then upload your OWN APK/IPA/source zip. Stop it when done: `wsl -d Ubuntu -- docker stop mobsf`. Default login is printed in the container docs; never expose the port beyond 127.0.0.1. If Docker is unavailable, skip mobile binary analysis and say so.
+## Docker (optional)
+Docker may be Docker Desktop, Docker Engine on Linux/macOS, or Docker Engine inside WSL on Windows (then call it as `wsl -d <distro> -- docker ...`; the project or user `CLAUDE.md` should say which). Check `docker info` first with a ~60 second limit; if it does not answer, skip container steps and say so. Never start, reconfigure or reinstall Docker or WSL yourself. Use containers only for disposable local test targets and `trivy image` scans, and bind published ports to 127.0.0.1 (`-p 127.0.0.1:8080:8080`).
+- **MobSF** (mobile static analysis): `docker run -d --name mobsf --rm -p 127.0.0.1:8000:8000 opensecurity/mobile-security-framework-mobsf:latest`, then upload your OWN APK/IPA/source zip at `http://127.0.0.1:8000`; `docker stop mobsf` when done. If Docker is unavailable, skip mobile binary analysis and say so.
 
 ## Manual review hot-spots
 - Auth/session code, permission checks on every route, object ownership.

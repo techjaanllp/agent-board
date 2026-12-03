@@ -1,0 +1,10 @@
+{
+  "name": "agent-board",
+  "version": "1.0.0",
+  "description": "Live animated pane showing which agent is running, its workflow stage, a speech bubble of what it is doing, tokens, tool calls and loop counts, with an illustrated face for each agent.",
+  "author": { "name": "TECHJAAN" },
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "keywords": ["agents", "subagents", "workflow", "pane", "monitoring", "tokens"],
+  "types": "./types/index.d.ts"
+}

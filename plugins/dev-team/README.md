@@ -1,15 +1,15 @@
-# dev-team plugin
+# dev-team
 
-An agent development team for Claude Code: role agents, stack and security skills, and end-to-end workflows.
+An agent development team for Claude Code: role agents, stack and security skills, and end-to-end workflows for Android, iOS, macOS, Windows, Linux and web apps.
 
 ## Contents
 
 **Agents (8):** planner, architect, developer, tester, reviewer, security, docs-writer, release-engineer.
 
 **Workflows:**
-- `build-app`: full build (plan, design, build, test, review, security, docs, release prep) with approval gates and an agent summary (tasks, tokens, tool calls, time).
-- `update-app`: bug fixes and small changes (triage, reproduce, fix, test, review, optional security and docs).
-- `setup-git-repo`: bare Git repo on the external SSD at `D:\GitRepos` linked as `origin` (script `init-repo.ps1`).
+- `/dev-team:build-app`: full build (plan, design, build, test, review, security, docs, release prep) with approval gates and an agent summary (tasks, tokens, tool calls, time).
+- `/dev-team:update-app`: bug fixes and small changes (triage, reproduce, fix, test, review, optional security and docs).
+- `setup-git-repo`: connects each new project to **your own** Git remote: a bare repo in a local folder you choose (external drive, NAS) or a repo on GitHub, GitLab or another host.
 
 **Stack skills:** flutter, react-native-expo, electron, django, flask-fastapi, web-html-css-js.
 
@@ -21,20 +21,35 @@ An agent development team for Claude Code: role agents, stack and security skill
 
 ## Install
 
-In Claude Code:
-
 ```
-/plugin marketplace add C:/Users/NOBLE/claude-plugins/techjaan-plugins
+/plugin marketplace add <owner>/<repo>
 /plugin install dev-team@techjaan-plugins
 ```
 
-Start a new session afterwards. Plugin skills and agents are namespaced with the plugin name, for example `/dev-team:build-app` and `/dev-team:update-app`.
+In the Claude desktop app: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with `<owner>/<repo>`, then add **dev-team**.
 
-## Machine-specific parts
+Start a new session afterwards. Skills and agents are namespaced: `/dev-team:build-app`, `/dev-team:update-app`, agent `dev-team:developer`.
 
-- `sast-dependency-scanning` lists tool locations on this Windows machine (`%USERPROFILE%\security-tools`, WinGet links, Docker inside WSL Ubuntu). On another machine, install the tools and update those paths.
-- `setup-git-repo` uses `D:\GitRepos` and PowerShell.
+## Setup questions
 
-## Updating
+When you install or enable the plugin, Claude Code asks:
 
-Edit files in this folder, bump `version` in `.claude-plugin/plugin.json` (and in the marketplace entry), then update the plugin in Claude Code.
+| Setting | What it does |
+|---|---|
+| Where new project repositories live | `Local folder`, `Remote host`, or `Ask each time` (default) |
+| Local repositories folder | For `Local folder`: each project gets `<folder>/<project>.git` |
+| Remote base URL | For `Remote host`: e.g. `https://github.com/your-name` or `git@gitlab.com:your-group` |
+
+Change them any time with `/plugin configure dev-team@techjaan-plugins` or in `/config`. With nothing saved, the workflow asks you for each new project.
+
+The workflows never commit, push, create a remote repository or make anything public without your explicit yes.
+
+## Security testing scope
+
+The security agent tests **only your own app running locally** (localhost, 127.0.0.1, local containers). It writes only to the project's `security/` folder, never attacks external hosts, and stops to ask you whenever a step needs a manual action (installing a tool, a password, starting Docker).
+
+Scanning tools are optional. The agent uses what it finds (semgrep, bandit, pip-audit, npm audit, osv-scanner, gitleaks, trivy, ZAP, nuclei and others), lists anything missing with its official install command, and reports what it could not run. Note your tool locations in `~/.claude/CLAUDE.md` so audits find them at once.
+
+## License
+
+MIT

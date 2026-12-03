@@ -29,7 +29,7 @@ If a tool or step cannot run without something only the human can do, do NOT ski
    - Option: reply "skip" and I will mark this step NOT TESTED in the report
 
 3. Do not retry the blocked step, do not change system, security or PATH settings, do not install software system-wide, and do not start or reconfigure Docker/WSL yourself. Proceed only after the lead tells you the user replied. If the user says skip, list the step under "Not tested" with the reason.
-4. Check for blockers early (tool availability, `docker info` through WSL with a ~60 second limit, app starts locally) so you can ask for all manual actions in ONE block at the start, instead of stopping repeatedly.
+4. Check for blockers early (tool availability, `docker info` (through WSL if that is how this machine runs Docker) with a ~60 second limit, app starts locally) so you can ask for all manual actions in ONE block at the start, instead of stopping repeatedly.
 
 ## Process
 1. **Scope:** read CLAUDE.md, SPEC.md, docs/api.md. List stack, versions, entry points, auth model, data stores, platforms. Note the "Security testing scope" section of CLAUDE.md if present.
