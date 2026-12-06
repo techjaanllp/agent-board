@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { AgentRun, RunStatus } from '../types'
+import type { AgentRun, LeadState, RunStatus } from '../types'
 import { avatarSvg, displayName } from './avatars'
 import type { FaceState } from './avatars'
 
@@ -16,6 +16,9 @@ const runs = atom({ plugin: 'agent-board', key: 'runs' } as const, [], { shape: 
 const frame = atom({ plugin: 'agent-board', key: 'frame' } as const, 0)
 // Whether the pane is on screen: the button above the prompt shows only while it is not.
 const paneOpen = atom({ plugin: 'agent-board', key: 'paneOpen' } as const, false)
+// The lead session's own turn: shown as a "Tech lead" card while no agent runs.
+const IDLE_LEAD: LeadState = { busy: false, bubble: '', tools: 0, startedAt: 0 }
+const lead = atom({ plugin: 'agent-board', key: 'lead' } as const, IDLE_LEAD)
 
 const STAGES = ['Plan', 'Design', 'Build', 'Test', 'Review', 'Security', 'Docs', 'Release']
 const STAGE_OF: Record<string, string> = {
@@ -33,6 +36,7 @@ const MAX_RUNS = 100
 
 // Module variable only steers the animation timer; the drawing reads $.state.
 let anyRunning = false
+let leadBusy = false
 
 /** Bookkeeping must never block an agent or tool call: swallow its errors. */
 async function quietly(work: () => Promise<unknown>): Promise<void> {
@@ -139,7 +143,7 @@ export const register: Register = on => {
 
     // Animation: advance the frame only while an agent runs.
     $.clock.every(300, async () => {
-      if (anyRunning) await update($, frame, n => ((n ?? 0) + 1) % 10_000)
+      if (anyRunning || leadBusy) await update($, frame, n => ((n ?? 0) + 1) % 10_000)
     })
 
     return next(e)
@@ -176,6 +180,24 @@ export const register: Register = on => {
         <Button key="open-agent-workflow" label="Agent workflow" onPress={() => openPane($)} />
       </Box>
     )
+  })
+
+  // The lead session's turn starts and ends (an agent's own turns carry agentId).
+  on('turn.start', async ($, e, next) => {
+    if (!e.agentId) {
+      leadBusy = true
+      const startedAt = Date.now()
+      await quietly(() => update($, lead, () => ({ busy: true, bubble: 'Thinking', tools: 0, startedAt })))
+    }
+    return next(e)
+  })
+
+  on('turn.complete', async ($, e, next) => {
+    if (!e.agentId) {
+      leadBusy = false
+      await quietly(() => update($, lead, () => IDLE_LEAD))
+    }
+    return next(e)
   })
 
   // A new agent run starts.
@@ -225,6 +247,15 @@ export const register: Register = on => {
       return next(e)
     }
 
+    // The lead's own tool call feeds the "Tech lead" card (the Agent call itself
+    // is the start of an agent card, not lead work).
+    if (tool !== 'Agent') {
+      const line = describe(e as unknown as { tool: string } & Record<string, unknown>)
+      await quietly(() =>
+        update($, lead, l => (l.busy ? { ...l, bubble: line, tools: l.tools + 1 } : l)),
+      )
+    }
+
     // The Agent tool call on the main loop: its result carries the final tokens.
     const res = await next(e)
     if (tool === 'Agent' && !res.deny) {
@@ -262,27 +293,31 @@ export const register: Register = on => {
     const { Box, Text, Button, Progress } = els
     // Faces are vector pictures: the terminal has no Svg, so it shows text only.
     const Svg = 'Svg' in els ? els.Svg : null
-    const face = (r: AgentRun, size: number) =>
+    const picture = (key: string, type: string, status: RunStatus, size: number) =>
       Svg ? (
         <Svg
-          key={`face-${r.id}-${r.status}`}
-          source={avatarSvg(r.type, faceState(r.status))}
+          key={key}
+          source={avatarSvg(type, faceState(status))}
           // The name is already in the text beside it; the picture adds the mood.
-          alt={`Face, ${faceState(r.status)}`}
+          alt={`Face, ${faceState(status)}`}
           width={size}
           height={size}
           // Only a working face moves. Drawn in a frame, its animation obeys the
           // system's Reduce Motion setting; as a plain image it would not.
-          isInteractive={r.status === 'running'}
+          isInteractive={status === 'running'}
         />
       ) : null
+    const face = (r: AgentRun, size: number) => picture(`face-${r.id}-${r.status}`, r.type, r.status, size)
     const list = await read($, runs)
+    const leadNow = await read($, lead)
     const tick = await read($, frame)
     const now = Date.now()
     const spin = SPIN[tick % SPIN.length]
     const dots = '.'.repeat((tick % 3) + 1)
 
     const active = list.filter(r => r.status === 'running')
+    // No agent running but the lead is working (triage, reading code, planning).
+    const showLead = leadNow.busy && active.length === 0
     const finished = list.filter(r => r.status !== 'running')
     const totalTokens = list.reduce((sum, r) => sum + r.tokens, 0)
 
@@ -313,10 +348,39 @@ export const register: Register = on => {
           })}
         </Box>
 
-        {list.length === 0 && (
+        {list.length === 0 && !showLead && (
           <Text dimColor>
             No agents yet. Run /dev-team:build-app or /dev-team:update-app and each agent appears here while it works.
           </Text>
+        )}
+
+        {showLead && (
+          <Box key="lead" flexDirection="column" borderStyle="round" borderColor="claude" paddingX={1}>
+            <Box flexDirection="row" columnGap={1}>
+              {picture('face-lead', 'lead', 'running', 56)}
+              <Box flexDirection="column">
+                <Box flexDirection="row" columnGap={1}>
+                  <Text bold color="claude">
+                    {spin} Tech lead
+                  </Text>
+                  <Text dimColor>planning and coordinating</Text>
+                </Box>
+                <Text dimColor maxLines={1}>
+                  Works on its own until the next agent starts
+                </Text>
+              </Box>
+            </Box>
+            <Box borderStyle="round" borderColor="suggestion" paddingX={1}>
+              <Text italic maxLines={2}>
+                💬 {leadNow.bubble}
+                {dots}
+              </Text>
+            </Box>
+            <Progress label="Tech lead working" />
+            <Text dimColor>
+              {leadNow.tools} tool calls · {fmtTime(now - leadNow.startedAt)}
+            </Text>
+          </Box>
         )}
 
         {active.map(r => (

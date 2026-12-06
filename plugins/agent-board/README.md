@@ -4,6 +4,7 @@ A live, animated pane beside the chat that shows your agent workflow while it ru
 
 - **Stage pipeline:** Plan, Design, Build, Test, Review, Security, Docs, Release. The running stage spins; finished stages get a check mark.
 - **One card per running agent:** an illustrated face, the agent's name, run number (loop cycle), stage, task, a speech bubble with what it is doing right now, a progress bar, live tokens, tool calls and elapsed time.
+- **Tech lead card:** while no agent is running but your main session is working (triage, reading code, planning), a "Tech lead" card shows what it is doing right now. It gives way to the agent cards when the first agent starts.
 - **Faces:** each dev-team agent has its own character; any other agent is a robot. A working face bobs, blinks and talks, and stays still when the system's Reduce Motion setting is on. A finished face shows a ✓, ✗ or ■ badge. The terminal shows the same pane as text, without faces.
 - **Finished list and totals:** each finished run with tokens, tools and time; total runs and tokens; loops (agents that ran more than once).
 

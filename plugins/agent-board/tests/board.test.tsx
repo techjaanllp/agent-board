@@ -164,3 +164,45 @@ test('the button above the prompt shows while the pane is closed, and hides once
   expect(await ui.find({ type: 'Button' })).toBeUndefined()
   await ui.unmount()
 })
+
+test('while the lead works alone, the pane shows a Tech lead card with its latest action', async ($, on) => {
+  on('turn.start', (_, e) => ({ turnId: e.turnId }))
+  on('tool.call', () => ({ result: {} }))
+
+  await $.turn.start({ text: 'fix the ad', turnId: 't1' })
+  await $.tool.call({ tool: 'Grep', pattern: 'onResume' })
+
+  for (const surface of ['terminal', 'desktop'] as const) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    expect((await ui.find({ type: 'Text', text: /Tech lead/ }))?.text).toMatch(/Tech lead/)
+    expect((await ui.find({ type: 'Text', text: /Searching for "onResume"/ }))?.text).toMatch(/onResume/)
+    expect((await ui.find({ type: 'Text', text: /1 tool calls/ }))?.text).toMatch(/1 tool calls/)
+    expect(await ui.find({ type: 'Text', text: /No agents yet/ })).toBeUndefined()
+    await ui.unmount()
+  }
+})
+
+test('the Tech lead card gives way to an agent card, and goes when the turn ends', async ($, on) => {
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('turn.start', (_, e) => ({ turnId: e.turnId }))
+  on('agent.spawn', () => ({ model: 'test-model', agentId: 'l1' }))
+  on('turn.complete', () => ({ text: '' }))
+
+  await $.turn.start({ text: 'fix it', turnId: 't2' })
+  await $.agent.spawn({ ...SPAWN,
+    tool_use_id: 'call-l',
+    prompt: 'Write the failing test',
+    description: 'Regression test',
+    subagentType: 'dev-team:tester',
+  })
+
+  let ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ type: 'Text', text: /Tech lead/ })).toBeUndefined()
+  expect((await ui.find({ type: 'Text', text: /Tester/ }))?.text).toMatch(/Tester/)
+  await ui.unmount()
+
+  await $.turn.complete({ answer: '', durationMs: 5, isAborted: false, turnId: 't2', reason: 'answer' } as never)
+  ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ type: 'Text', text: /Tech lead/ })).toBeUndefined()
+  await ui.unmount()
+})

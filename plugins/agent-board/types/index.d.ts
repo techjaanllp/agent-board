@@ -25,6 +25,17 @@ export type AgentRun = {
   endedAt: number | null
 }
 
+/** The lead session's own work, shown as a "Tech lead" card while no agent runs. */
+export type LeadState = {
+  /** True from the start of a main-loop turn until it ends. */
+  busy: boolean
+  /** Short "what it is doing now" text. */
+  bubble: string
+  /** Tool calls the lead has made this turn. */
+  tools: number
+  startedAt: number
+}
+
 declare module 'claude-code' {
   interface PluginState {
     'agent-board': {
@@ -32,6 +43,7 @@ declare module 'claude-code' {
       frame: number
       /** True while the pane is on screen; the button above the prompt hides then. */
       paneOpen: boolean
+      lead: LeadState
     }
   }
 }
